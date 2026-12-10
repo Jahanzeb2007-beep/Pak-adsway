@@ -48,12 +48,11 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - uses: android-actions/setup-android@v3
-
-      - name: Install NDK and SDK platform
+      - name: Install NDK and SDK platform (Android SDK is preinstalled on the runner)
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "ndk;27.2.12479018" "platforms;android-37" "build-tools;37.0.0" || sdkmanager "ndk;27.2.12479018"
+          SDKM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | tail -n 1)
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "ndk;27.2.12479018" "platforms;android-37" "build-tools;37.0.0" || "$SDKM" "ndk;27.2.12479018"
 
       - uses: gradle/actions/setup-gradle@v4
         with:
@@ -139,7 +138,7 @@ jobs:
           "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs dist/PakShield.apk | head -n 3 || true
 
       - name: Upload APK as workflow artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: PakShield-apk
           path: dist/PakShield.apk
@@ -157,9 +156,10 @@ jobs:
 
       - name: Upload build reports on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: build-reports
           path: |
             **/build/reports/**
           if-no-files-found: ignore
+          
