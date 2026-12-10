@@ -1,0 +1,165 @@
+name: Build PakShield APK
+
+# Put this file at: .github/workflows/build.yml
+#
+# - Runs automatically on the 1st of every month and whenever you run it manually
+#   (Actions tab -> Build PakShield APK -> Run workflow).
+# - Builds a SIGNED APK and publishes it to the release tagged "latest"
+#   (the old release is replaced, so the download link always has the newest APK).
+# - Signing key: created automatically on the first run and stored in a branch
+#   called "signing-keys" of this repo, so every later build is signed with the
+#   SAME key and the APK installs as an update over the previous one.
+#   IMPORTANT: keep this repository PRIVATE, otherwise anyone can read the key.
+#   (Optional: if you add secrets KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS,
+#   KEY_PASSWORD, those are used instead and the branch is not needed.)
+
+on:
+  schedule:
+    - cron: '0 3 1 * *'
+  workflow_dispatch:
+    inputs:
+      variant:
+        description: 'Build variant'
+        type: choice
+        default: release
+        options:
+          - release
+          - debug
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-pakshield
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VARIANT: ${{ github.event.inputs.variant || 'release' }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install NDK and SDK platform
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "ndk;27.2.12479018" "platforms;android-37" "build-tools;37.0.0" || sdkmanager "ndk;27.2.12479018"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+
+      - name: Prepare signing key
+        env:
+          SECRET_KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          SECRET_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          SECRET_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          SECRET_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -e
+          KEYDIR="$RUNNER_TEMP/keys"
+          REMOTE="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+
+          if [ -n "$SECRET_KEYSTORE_BASE64" ]; then
+            echo "Using signing key from repository secrets."
+            mkdir -p "$KEYDIR"
+            echo "$SECRET_KEYSTORE_BASE64" | base64 -d > "$KEYDIR/pakshield.jks"
+            STORE_PASS="$SECRET_KEYSTORE_PASSWORD"
+            KEY_ALIAS="$SECRET_KEY_ALIAS"
+            KEY_PASS="${SECRET_KEY_PASSWORD:-$SECRET_KEYSTORE_PASSWORD}"
+          elif git ls-remote --exit-code --heads "$REMOTE" signing-keys > /dev/null 2>&1; then
+            echo "Using existing signing key from branch signing-keys."
+            git clone --quiet --depth 1 --branch signing-keys "$REMOTE" "$KEYDIR"
+            . "$KEYDIR/signing.env"
+            STORE_PASS="$PASS"
+            KEY_PASS="$PASS"
+            KEY_ALIAS="$ALIAS"
+          else
+            echo "Creating a new signing key (first run)."
+            mkdir -p "$KEYDIR"
+            PASS=$(openssl rand -hex 16)
+            ALIAS=pakshield
+            keytool -genkeypair -v \
+              -keystore "$KEYDIR/pakshield.jks" \
+              -alias "$ALIAS" -keyalg RSA -keysize 2048 -validity 36500 \
+              -storepass "$PASS" -keypass "$PASS" \
+              -dname "CN=PakShield, OU=PakShield, O=PakShield, C=PK" > /dev/null
+            printf 'PASS=%s\nALIAS=%s\n' "$PASS" "$ALIAS" > "$KEYDIR/signing.env"
+            (
+              cd "$KEYDIR"
+              git init -q -b signing-keys
+              git config user.name  "github-actions[bot]"
+              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+              git add pakshield.jks signing.env
+              git commit -q -m "Add PakShield signing key"
+              git remote add origin "$REMOTE"
+              git push -q origin signing-keys
+            )
+            STORE_PASS="$PASS"
+            KEY_PASS="$PASS"
+            KEY_ALIAS="$ALIAS"
+          fi
+
+          echo "::add-mask::$STORE_PASS"
+          echo "::add-mask::$KEY_PASS"
+          {
+            echo "ORG_GRADLE_PROJECT_signingStoreLocation=$KEYDIR/pakshield.jks"
+            echo "ORG_GRADLE_PROJECT_signingStorePassword=$STORE_PASS"
+            echo "ORG_GRADLE_PROJECT_signingKeyAlias=$KEY_ALIAS"
+            echo "ORG_GRADLE_PROJECT_signingKeyPassword=$KEY_PASS"
+          } >> "$GITHUB_ENV"
+
+      - name: Build signed APK
+        run: |
+          chmod +x gradlew
+          if [ "$VARIANT" = "debug" ]; then
+            ./gradlew assembleDebug --no-daemon --stacktrace
+          else
+            ./gradlew assembleRelease --no-daemon --stacktrace
+          fi
+
+      - name: Collect APK
+        id: apk
+        run: |
+          APK=$(ls app/build/outputs/apk/$VARIANT/*.apk | head -n 1)
+          mkdir -p dist
+          cp "$APK" dist/PakShield.apk
+          ls -la dist
+          echo "Signature check:"
+          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs dist/PakShield.apk | head -n 3 || true
+
+      - name: Upload APK as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PakShield-apk
+          path: dist/PakShield.apk
+          if-no-files-found: error
+
+      - name: Publish to release "latest"
+        run: |
+          DATE=$(date -u +'%Y-%m-%d')
+          gh release delete latest --cleanup-tag --yes || true
+          gh release create latest dist/PakShield.apk \
+            --target "$GITHUB_SHA" \
+            --title "PakShield (updated $DATE)" \
+            --notes "Signed $VARIANT build of PakShield with embedded Rethink firewall.
+          Built on $DATE from commit ${GITHUB_SHA::7}."
+
+      - name: Upload build reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-reports
+          path: |
+            **/build/reports/**
+          if-no-files-found: ignore
