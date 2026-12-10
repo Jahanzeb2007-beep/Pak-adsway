@@ -1,0 +1,10 @@
+include ':app', ':sentrystub', ':tcpdump', ':webserver', ':rethink'
+
+// Version catalog used only by the embedded Rethink module
+dependencyResolutionManagement {
+    versionCatalogs {
+        rlibs {
+            from(files('gradle/rethink.versions.toml'))
+        }
+    }
+}

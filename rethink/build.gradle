@@ -1,0 +1,114 @@
+plugins {
+    id 'com.android.library'
+    id 'com.google.devtools.ksp'
+}
+
+android {
+    namespace 'com.celzero.bravedns'
+    compileSdk 37
+
+    defaultConfig {
+        minSdk 23
+        consumerProguardFiles 'consumer-rules.pro'
+    }
+
+    buildFeatures {
+        viewBinding true
+        buildConfig true
+    }
+
+    compileOptions {
+        coreLibraryDesugaringEnabled true
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+        disable 'MissingTranslation'
+    }
+
+    packaging {
+        resources {
+            excludes += ['META-INF/INDEX.LIST']
+        }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        freeCompilerArgs.addAll('-Xwarning-level=SENSELESS_COMPARISON:disabled')
+    }
+}
+
+dependencies {
+    // Java 8+ API desugaring (also enabled in :app)
+    coreLibraryDesugaring rlibs.androidToolsDesugarJdkLibs
+
+    implementation rlibs.googleGuavaGuava
+    implementation rlibs.jetbrainsKotlinKotlinStdlibJdk8
+    implementation rlibs.androidxAppcompatAppcompat
+    implementation rlibs.androidxCoreCoreKtx
+    implementation rlibs.androidxPreferencePreferenceKtx
+    implementation rlibs.androidxConstraintlayoutConstraintlayout
+    implementation rlibs.androidxSwiperefreshlayoutSwiperefreshlayout
+    implementation rlibs.jetbrainsKotlinxKotlinxCoroutinesCore
+    implementation rlibs.jetbrainsKotlinxKotlinxCoroutinesAndroid
+
+    implementation rlibs.androidxLifecycleLifecycleLivedataKtx
+    implementation rlibs.googleCodeGsonGson
+    implementation rlibs.androidxLifecycleLifecycleViewmodelKtx
+    implementation rlibs.androidxLifecycleLifecycleRuntimeKtx
+
+    // Room (KSP)
+    implementation rlibs.androidxRoomRoomRuntime
+    ksp rlibs.androidxRoomRoomCompiler
+    implementation rlibs.androidxRoomRoomKtx
+    implementation rlibs.androidxRoomRoomPaging
+
+    implementation rlibs.androidxPagingPagingRuntimeKtx
+    implementation rlibs.androidxFragmentFragmentKtx
+    implementation rlibs.googleAndroidMaterialMaterial
+    implementation rlibs.androidxViewpager2Viewpager2
+
+    implementation rlibs.squareupOkhttp3Okhttp
+    implementation rlibs.squareupOkhttp3OkhttpDnsoverhttps
+    implementation rlibs.squareupRetrofit2Retrofit
+    implementation rlibs.squareupRetrofit2ConverterGson
+    implementation rlibs.squareupOkioOkioJvm
+
+    // Glide (KSP)
+    implementation(rlibs.githubBumptechGlideGlide) { exclude group: 'glide-parent' }
+    implementation(rlibs.githubBumptechGlideOkhttp3Integration) { exclude group: 'glide-parent' }
+    ksp rlibs.githubBumptechGlideCompiler
+    implementation rlibs.facebookShimmerShimmer
+
+    // Koin
+    implementation rlibs.insertKoinKoinCore
+    implementation rlibs.insertKoinKoinAndroid
+
+    implementation rlibs.huAutsoftKrate
+    implementation rlibs.devAndroidbroadcastVbpd
+
+    // Rethink network engine (Go, JNI) - fetched from Maven Central
+    implementation "com.celzero:firestack:${rootProject.findProperty('firestackCommit') ?: '525c343dde'}@aar"
+
+    implementation rlibs.androidxWorkWorkRuntimeKtx
+    implementation rlibs.githubSeancfoleyIpaddress
+
+    implementation rlibs.androidxSecuritySecurityCrypto
+    implementation rlibs.androidxSecuritySecurityAppAuthenticator
+    implementation rlibs.journeyappsZxingAndroidEmbedded
+    implementation rlibs.nlDionsegijnKonfettiXml
+    implementation rlibs.androidxNavigationNavigationFragmentKtx
+    implementation rlibs.androidxNavigationNavigationUiKtx
+    implementation rlibs.androidxBiometricBiometric
+    implementation rlibs.waseemsabirBetterypermissionhelper
+
+    modules {
+        module('com.google.guava:listenablefuture') {
+            replacedBy('com.google.guava:guava', 'listenablefuture is part of guava')
+        }
+    }
+}

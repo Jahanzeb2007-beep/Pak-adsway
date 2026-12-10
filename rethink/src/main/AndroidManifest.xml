@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+  <uses-permission android:name="android.permission.INTERNET" />
+  <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+  <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+  <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+  <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" tools:targetApi="29" />
+  <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:ignore="QueryAllPackagesPermission" />
+  <uses-permission android:name="android.permission.INTERACT_ACROSS_USERS" tools:ignore="ProtectedPermissions" />
+  <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+  <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+  <application>
+    <service android:name=".service.BraveVPNService" android:exported="true" android:foregroundServiceType="systemExempted|connectedDevice" android:permission="android.permission.BIND_VPN_SERVICE" android:stopWithTask="false">
+      <intent-filter>
+        <action android:name="android.net.VpnService" />
+      </intent-filter>
+      <meta-data android:name="android.net.VpnService.SUPPORTS_ALWAYS_ON" android:value="true" />
+      <meta-data android:name="android.net.VpnService.SUPPORTS_LOCKDOWN" android:value="true" />
+    </service>
+    <service android:name=".service.BraveTileService" android:exported="true" android:icon="@drawable/shield_green" android:label="@string/app_name" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE" tools:targetApi="24">
+      <intent-filter>
+        <action android:name="android.service.quicksettings.action.QS_TILE" />
+      </intent-filter>
+      <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true" />
+    </service>
+    <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
+    <activity android:name=".ui.activity.FirewallActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.HomeScreenActivity" android:launchMode="singleTask" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.AppLockActivity" android:exported="true" android:launchMode="singleTask" android:enableOnBackInvokedCallback="true">
+      <intent-filter>
+        <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data android:scheme="content" />
+        <data android:scheme="file" />
+        <data android:mimeType="*/*" />
+        <data android:pathPattern=".*\\.rbk" />
+        <data android:pathPattern=".*\\.rbka" />
+        <data android:host="*" />
+      </intent-filter>
+    </activity>
+    <activity-alias android:name=".ui.activity.LauncherAliasAppLock" android:enabled="false" android:exported="false" android:icon="@mipmap/ic_launcher" android:label="@string/app_name" android:targetActivity=".ui.activity.AppLockActivity">
+            </activity-alias>
+    <activity-alias android:name=".ui.LauncherAliasHome" android:enabled="false" android:exported="false" android:icon="@mipmap/ic_launcher" android:label="@string/app_name" android:targetActivity=".ui.HomeScreenActivity">
+            </activity-alias>
+    <activity android:name=".ui.activity.DnsDetailActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.WelcomeActivity" android:finishOnTaskLaunch="true" android:noHistory="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.AppInfoActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.PauseActivity" android:launchMode="singleInstance" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.DnsListActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.CustomRulesActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.ConfigureRethinkBasicActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.ProxySettingsActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.Socks5ConfigActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.MiscSettingsActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.TunnelSettingsActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.AppListActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.DetailedStatisticsActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.NetworkLogsActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.WgMainActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.WgConfigEditorActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.WgConfigDetailActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.CheckoutActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.PurchaseHistoryActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.ServerOrderHistoryActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.CustomerSupportActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.TcpProxyMainActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.WgIncludeAppsActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.RpnBypassAppsActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.UniversalFirewallSettingsActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.ConfigureOtherDnsActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.SmartDnsListActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.BlockFreeDnsActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.AppWiseIpLogsActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.AppWiseDomainLogsActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.ConsoleLogActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.ConnIdLogsActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.EventsActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.NotificationHandlerActivity" android:excludeFromRecents="true" android:launchMode="singleInstance" android:taskAffinity="" android:theme="@style/AppThemeDialog" android:enableOnBackInvokedCallback="true" />
+    <activity android:name="com.journeyapps.barcodescanner.CaptureActivity" android:screenOrientation="fullSensor" tools:replace="screenOrientation" />
+    <activity android:name=".ui.activity.AlertsActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.AntiCensorshipActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.TestDialogActivity" android:exported="false" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.AdvancedSettingActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.DomainConnectionsActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.PingTestActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.ConnectionCheckActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.FragmentHostActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.RpnWinProxyDetailsActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.BubbleActivity" android:allowEmbedded="true" android:resizeableActivity="true" android:exported="false" android:excludeFromRecents="true" android:taskAffinity="" android:launchMode="standard" android:enableOnBackInvokedCallback="true" />
+    <activity android:name=".ui.activity.RpnConfigDetailActivity" android:finishOnTaskLaunch="true" android:enableOnBackInvokedCallback="true" />
+    <receiver android:name=".receiver.BraveAutoStartReceiver" android:directBootAware="false" android:exported="true" android:label="@string/app_name" android:permission="android.permission.RECEIVE_BOOT_COMPLETED">
+      <intent-filter android:priority="999">
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+        <action android:name="android.intent.action.REBOOT" />
+        <action android:name="android.intent.action.USER_UNLOCKED" />
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+      </intent-filter>
+    </receiver>
+    <receiver android:name=".receiver.VpnControlReceiver" android:exported="true" android:label="@string/app_name">
+      <intent-filter>
+        <action android:name="com.celzero.bravedns.intent.action.VPN_START" />
+        <action android:name="com.celzero.bravedns.intent.action.VPN_STOP" />
+        <action android:name="com.celzero.bravedns.intent.action.WG_START" />
+        <action android:name="com.celzero.bravedns.intent.action.WG_STOP" />
+        <action android:name="com.celzero.bravedns.intent.action.WG_PAUSE" />
+        <action android:name="com.celzero.bravedns.intent.action.WG_RESUME" />
+      </intent-filter>
+    </receiver>
+    <receiver android:name=".receiver.NotificationActionReceiver" android:exported="false" android:label="@string/app_name" />
+    <receiver android:name=".receiver.UserPresentReceiver" android:exported="false">
+      <intent-filter>
+        <action android:name="android.intent.action.USER_PRESENT" />
+      </intent-filter>
+    </receiver>
+    <receiver android:name=".receiver.BubbleDismissReceiver" android:exported="false" />
+    <service android:name="androidx.appcompat.app.AppLocalesMetadataHolderService" android:enabled="false" android:exported="false">
+      <meta-data android:name="autoStoreLocales" android:value="true" />
+    </service>
+    <service android:name=".util.BackgroundAccessibilityService" android:exported="true" android:label="@string/app_name" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+      <intent-filter>
+        <action android:name="android.accessibilityservice.AccessibilityService" />
+      </intent-filter>
+      <meta-data android:name="android.accessibilityservice" android:resource="@xml/accessibility_service_config" />
+    </service>
+    <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.provider;${applicationId}.backup.BackupAgent" android:exported="false" android:grantUriPermissions="true">
+      <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_provider_paths" />
+    </provider>
+  </application>
+</manifest>
